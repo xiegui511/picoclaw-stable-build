@@ -1,0 +1,43 @@
+name: Build PicoClaw Launcher (stable-session)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source tarball
+        run: |
+          curl -L -o src.tar.gz https://github.com/xiegui511/picoclaw-stable-build/releases/download/v1/picoclaw-src.tar.gz
+          ls -lh src.tar.gz
+          mkdir -p src && tar xzf src.tar.gz -C src
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.11'
+
+      - name: Verify patches
+        working-directory: src
+        run: |
+          grep -n "PATCH-STABLE-SESSION" pkg/channels/base.go
+          grep -n "replace github.com/tencent-connect/botgo => ./third_party/botgo-patched" go.mod
+          ls web/backend/dist/assets/*.js | head
+
+      - name: Build launcher
+        working-directory: src
+        env:
+          GODEBUG: tls13=0
+          GOPROXY: https://proxy.golang.org,direct
+          GOSUMDB: sum.golang.org
+        run: |
+          go build -tags goolm,stdjson -ldflags "-s -w" -o picoclaw-launcher-stable ./web/backend
+          ls -lh picoclaw-launcher-stable
+          md5sum picoclaw-launcher-stable
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-stable
+          path: src/picoclaw-launcher-stable
