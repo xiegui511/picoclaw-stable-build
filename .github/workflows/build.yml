@@ -25,19 +25,25 @@ jobs:
           grep -n "replace github.com/tencent-connect/botgo => ./third_party/botgo-patched" go.mod
           ls web/backend/dist/assets/*.js | head
 
-      - name: Build launcher
+      - name: Build gateway (aarch64 cross-compile)
         working-directory: src
         env:
+          GOOS: linux
+          GOARCH: arm64
+          CGO_ENABLED: '0'
           GODEBUG: tls13=0
           GOPROXY: https://proxy.golang.org,direct
           GOSUMDB: sum.golang.org
         run: |
-          go build -tags goolm,stdjson -ldflags "-s -w" -o picoclaw-gateway-stable ./cmd/picoclaw
-          ls -lh picoclaw-gateway-stable
-          md5sum picoclaw-gateway-stable
+          go build -tags goolm,stdjson -ldflags "-s -w" -o picoclaw-gateway-arm64 ./cmd/picoclaw
+          ls -lh picoclaw-gateway-arm64
+          md5sum picoclaw-gateway-arm64
+          file picoclaw-gateway-arm64 || true
+          echo "=== ELF machine check (expect ARM aarch64) ==="
+          readelf -h picoclaw-gateway-arm64 | grep -i machine || true
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gateway-stable
-          path: src/picoclaw-gateway-stable
+          name: gateway-arm64
+          path: src/picoclaw-gateway-arm64
