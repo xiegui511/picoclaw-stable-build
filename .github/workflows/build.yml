@@ -32,12 +32,12 @@ jobs:
           GOPROXY: https://proxy.golang.org,direct
           GOSUMDB: sum.golang.org
         run: |
-          go build -tags goolm,stdjson -ldflags "-s -w" -o picoclaw-launcher-stable ./web/backend
+          go build -tags goolm,stdjson -ldflags "-s -w" -o picoclaw-gateway-stable ./cmd/picoclaw
           ls -lh picoclaw-launcher-stable
           md5sum picoclaw-launcher-stable
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: launcher-stable
-          path: src/picoclaw-launcher-stable
+          name: gateway-stable
+          path: src/picoclaw-gateway-stable
