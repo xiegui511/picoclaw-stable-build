@@ -33,8 +33,8 @@ jobs:
           GOSUMDB: sum.golang.org
         run: |
           go build -tags goolm,stdjson -ldflags "-s -w" -o picoclaw-gateway-stable ./cmd/picoclaw
-          ls -lh picoclaw-launcher-stable
-          md5sum picoclaw-launcher-stable
+          ls -lh picoclaw-gateway-stable
+          md5sum picoclaw-gateway-stable
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
